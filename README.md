@@ -10,6 +10,17 @@ experiment. Written to be read as much as run.
 Built on free Binance public endpoints (`klines`, `aggTrades`, `depth`) with **no API
 key required**. Part of a wider crypto-quant handbook; this is repo 2.
 
+## About
+
+These notebooks began as my own notes while I taught myself how the classic market-abuse
+patterns in crypto are detected: wash trading, spoofing and pump-and-dump. I have tidied and
+organised them and put them online freely, in the hope that they are useful to others
+working through the same concepts. The emphasis is on explaining the ideas clearly, on free
+and public data. This is educational and illustrative work rather than production code or
+formal research, and any figures are there to illustrate the method rather than to report
+results. It is freely available under the MIT licence. Feedback and corrections are welcome.
+Provided as is, for educational use, with no warranty.
+
 ---
 
 ## What you will learn
