@@ -13,6 +13,8 @@
 # ---
 
 # %% [markdown]
+# *Educational notes, tidied and shared freely. Illustrative, not production.*
+#
 # # Market-Abuse Detection in Crypto, Part 2: Pump-and-Dump, Graded Evaluation, and the Reviewer's View
 #
 # **The whole job in one sentence: knowing your detector works is harder than building it, and a detector whose precision and recall you cannot state is not a detector but a guess.** Part 1 built wash-trading and spoofing screens. This notebook builds a pump-and-dump detector, then makes evaluation itself the subject. It measures how much detection skill each scheme earns at each intensity level, what look-ahead leakage does to those numbers, and how a compliance reviewer would triage the resulting queue.
@@ -424,8 +426,8 @@ print("to the pump and dump phases. See the Section 2 note above.")
 # **Known event context**, symbol by symbol:
 #
 # - **BTCUSDT:** BTC is the most policed market in crypto. Expect a quiet score distribution with very few alerts. Any elevated alert is likely a genuine macro event (e.g. US ETF approval flows in January 2024, halving anticipation in April 2024) rather than a scheme: the taker-buy z will stay positive and no reversal will fire.
-# - **DOGEUSDT:** DOGE has a documented history of social-media-coordinated pumps (Xu and Livshits 2019 identified DOGE repeatedly in their Telegram corpus; it also featured in 2021 Elon Musk tweet events). In *hourly* 2024 data on a major exchange, the detector will likely flag occasional spikes, but most will resolve to news or social sentiment rather than textbook P&D.
-# - **XRPUSDT:** XRP saw two major regulatory events visible in 2024 data. The first is the US District Court ruling in July 2023 that XRP spot sales to retail were not securities (partially favourable, produced a sharp price spike and volume surge). The second is the SEC appeal and subsequent proceedings extending into 2024. The detector should flag the nearest-to-ruling bars with high return z and high volume z but *without* a reversal, since genuine news events do not dump immediately. Those bars are useful training data for distinguishing news from schemes.
+# - **DOGEUSDT:** DOGE has a documented history of social-media-coordinated pumps (Xu and Livshits 2019 identified DOGE repeatedly in their Telegram corpus; it also featured in 2021 Elon Musk tweet events). In this hourly history (2024-01-01 to mid-2026) on a major exchange, the detector will likely flag occasional spikes, but most will resolve to news or social sentiment rather than textbook P&D.
+# - **XRPUSDT:** XRP has a significant regulatory history. The pivotal July 2023 US District Court ruling (that spot sales to retail were not securities) predates this 2024-01-01 to mid-2026 window, so its spike is not in the loaded data. What is in-window is the SEC appeal and subsequent proceedings through 2024, which produced genuine news-driven moves. Around those in-window news dates the detector should flag bars with high return z and high volume z but *without* a reversal, since genuine news events do not dump immediately. Those bars are useful for distinguishing news from schemes.
 
 # %%
 # --- REAL DATA: hourly klines for three symbols (keyless Binance, cached) ------
@@ -490,7 +492,7 @@ for sym in SYMBOLS:
 # %% [markdown]
 # The score distributions peak near zero on all three symbols and have thin right tails, with most of the probability mass below 1.0. If BTC shows many alerts above 1.8, the window is too short relative to BTC volatility; try widening `window` from 12 to 24 hours. DOGE and XRP have somewhat fatter tails than BTC, reflecting their greater volatility and sensitivity to social or regulatory events. The alert counts printed in red inside each panel are your live calibration: they change as new bars arrive.
 #
-# **Reading the top-five rows alongside the known event context.** For BTCUSDT, any top-five bar near the US spot ETF approval dates (January 2024) or the halving window (April 2024) is a genuine macro event, not a scheme. For XRP, top-five bars near regulatory news dates should show high z_ret and z_vol but tbf_z positive and reversal not fired. For DOGE, social-media events should produce a similar pattern; a true P&D would be distinguished by a reversal firing within hours.
+# **Reading the top-five rows alongside the known event context.** For BTCUSDT, any top-five bar near the US spot ETF approval dates (January 2024) or the halving window (April 2024) is a genuine macro event, not a scheme. For XRP, top-five bars near the in-window 2024 SEC-proceedings news dates should show high z_ret and z_vol but tbf_z positive and reversal not fired. For DOGE, social-media events should produce a similar pattern; a true P&D would be distinguished by a reversal firing within hours.
 #
 # > **Key takeaway.** Calibrating on a policed tape shows you what honest elevated activity looks like. The screens earn their keep when pointed at thinner, less-surveilled markets; on majors they serve as the baseline.
 #
@@ -670,7 +672,7 @@ ax.legend()
 save(fig, "02_ap_vs_intensity.png"); plt.show()
 
 # %% [markdown]
-# **The detector stops working around intensity 0.35--0.5.**
+# **The detector's practical floor is the intensity where the AP curve crosses 0.5.**
 #
 # The AP curve rises monotonically with intensity: as the scheme becomes more blatant, detection improves. At intensity 1.0 AP is around 0.78-0.80 (strong but not perfect, because accumulation bars dilute the denominator); at intensity 0.1 AP is near or below 0.5. There is typically a roughly linear degradation region across the middle intensities, then a cliff as the injection becomes indistinguishable from noise. The amber dotted line is the true random baseline: a detector that fires randomly at the event base rate achieves that AP for free.
 #
@@ -894,7 +896,7 @@ plot_alert_table(tbl_real, "Top DOGEUSDT alerts (screening leads, not findings)"
 # %% [markdown]
 # Without a truth column, the feature pattern does the work. A bar with high z_ret and high z_vol but positive tbf_z and no reversal is a candidate genuine event (news, ETF flows, social-media event). A bar with the same z_ret and z_vol but with a fired reversal and a collapsed tbf_z is the closest this detector gets to flagging a potential scheme on real data; it warrants a news search at that timestamp. No bar in this table is a finding; every bar is a lead.
 #
-# > **What to look for in the reviewer's table.** The column signature that distinguishes a potential P&D dump from news is: **z_ret negative or reversing, z_vol high, tbf_z negative (sellers dominant), reversal = 1.** A row with all four firing is the highest-priority case for a human investigator. A row with high z_ret and high z_vol but tbf_z positive and reversal = 0 is more consistent with a news-driven move, and would typically be resolved quickly with a timestamp news search. On a 2024 hourly DOGEUSDT tape, expect 0-3 rows that show the potential dump pattern and 5-15 rows that resolve to news or organic volume.
+# > **What to look for in the reviewer's table.** The column signature that distinguishes a potential P&D dump from news is: **z_ret negative or reversing, z_vol high, tbf_z negative (sellers dominant), reversal = 1.** A row with all four firing is the highest-priority case for a human investigator. A row with high z_ret and high z_vol but tbf_z positive and reversal = 0 is more consistent with a news-driven move, and would typically be resolved quickly with a timestamp news search. On this multi-year hourly DOGEUSDT tape, expect 0-3 rows that show the potential dump pattern and 5-15 rows that resolve to news or organic volume.
 #
 # On the real DOGEUSDT table, read the alert times and search for news or social-media chatter at those timestamps. Coordinated activity at the same time as an elevated score is a case lead; the absence of any external corroboration suggests a false alert or genuine news. Either way a human judgment is required. This is the correct role for an automated screen.
 #

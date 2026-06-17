@@ -7,7 +7,7 @@ Three endpoints, all public and keyless:
 - ``/api/v3/depth``      a snapshot of the visible order book
 
 Everything fetched is cached to ``data/`` as Parquet, so a notebook re-run is
-instant and works offline after the first fetch. The ``.env`` pattern is supported
+instant and runs offline from the committed fixtures. The ``.env`` pattern is supported
 for consistency with the other repos in the handbook (some of which DO need keys),
 but THIS module needs none. ``BINANCE_BASE_URL`` can point at a regional mirror
 (e.g. https://data-api.binance.vision) if the default host is unavailable.

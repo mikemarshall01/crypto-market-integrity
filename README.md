@@ -8,7 +8,7 @@ precision-recall curves, a graded injection study, and an explicit look-ahead le
 experiment. Written to be read as much as run.
 
 Built on free Binance public endpoints (`klines`, `aggTrades`, `depth`) with **no API
-key required**. Part of a wider crypto-quant handbook; this is repo 2.
+key required**. Part of a wider crypto-quant handbook.
 
 ## About
 
@@ -44,7 +44,7 @@ Every concept reappears in the wider handbook.
 ## Example output
 
 Each notebook produces roughly ten charts. A typical run on free Binance data (no
-key, re-cached from first run) looks like this:
+key, run from committed fixtures) looks like this:
 
 | | |
 |---|---|
@@ -64,8 +64,10 @@ key, re-cached from first run) looks like this:
   for BTCUSDT and DOGEUSDT (the public trade tape) and polls the BTCUSDT order book for
   two minutes. Notebook 2 pulls hourly OHLCV klines for BTCUSDT, DOGEUSDT and XRPUSDT
   from 2024.
-- **Caching:** everything is written to `data/` as Parquet on the first run. Subsequent
-  runs are instant and work offline.
+- **Caching:** the `data/` Parquet fixtures are committed, so the notebooks run offline
+  with no key on a fresh clone. The loaders are cache-first: they read the committed
+  Parquet and only fetch from Binance if the cache is absent. Binance returns HTTP 451
+  from many cloud/CI IP ranges, so a live re-fetch is not always reproducible.
 
 ## Run it
 
@@ -104,7 +106,7 @@ crypto-market-integrity/
 │   ├── data.py     # free Binance fetcher: klines, aggTrades, depth (all keyless, cached)
 │   └── style.py    # shared house chart style (consistent look across the handbook)
 ├── assets/         # rendered charts (committed, so they show in this README)
-├── data/           # cached Parquet (gitignored, re-fetched on first run)
+├── data/           # committed Parquet fixtures (run offline; Binance 451s many CI IPs)
 ├── requirements.txt
 └── .env.example    # no key needed; BINANCE_BASE_URL override only
 ```

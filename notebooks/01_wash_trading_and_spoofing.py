@@ -13,6 +13,8 @@
 # ---
 
 # %% [markdown]
+# *Educational notes, tidied and shared freely. Illustrative, not production.*
+#
 # # Market-Abuse Detection in Crypto, Part 1: Wash Trading and Spoofing
 #
 # **The whole job in one sentence: market abuse is theatre, and theatre leaves
@@ -41,7 +43,7 @@
 #
 # A **Further reading and resources** section at the end collects the regulations,
 # papers and case law behind every technique used here. Part 2
-# (`02_pump_and_dump_and_evaluation`) covers pump-and-dump schemes, a graded
+# (`02_pump_and_dump_and_eval`) covers pump-and-dump schemes, a graded
 # injection study with precision-recall curves, and the compliance reviewer's view.
 #
 # > **Data:** Binance public endpoints (`klines`, `aggTrades`, `depth`), free and
